@@ -1,0 +1,333 @@
+import HeroSlider from "@/components/hero-slider"
+import SectionHeading from "@/components/section-heading"
+import MosaicCollections from "@/components/mosaic-collections"
+import Stats from "@/components/stats"
+import PackagesGrid from "@/components/packages-grid"
+import ExperiencesSlider from "@/components/experiences-slider"
+import ItineraryTeaser from "@/components/itinerary-teaser"
+import BlogPreview from "@/components/blog-preview"
+import Testimonials from "@/components/testimonials"
+import CTA from "@/components/cta"
+
+export default function Page() {
+  return (
+    <div className="min-h-screen bg-[#F2F2E9] text-[#0B4D3A] dark:bg-neutral-950 dark:text-neutral-100">
+      <HeroSlider />
+      <Stats />
+      <section className="container mx-auto px-4 py-12">
+        <SectionHeading
+          eyebrow="Collections"
+          title="Curated ways to experience the heartlands"
+          desc="Pick a theme and we’ll craft an itinerary with our hosts."
+        />
+        <MosaicCollections />
+      </section>
+      <section className="bg-white/60 py-12">
+        <div className="container mx-auto px-4">
+          <SectionHeading eyebrow="Featured" title="Editor’s picks" desc="Most-loved this season." />
+          <PackagesGrid />
+        </div>
+      </section>
+      <section className="container mx-auto px-4 py-12">
+        <SectionHeading eyebrow="Experiences" title="What you’ll do" />
+        <ExperiencesSlider />
+      </section>
+      <section className="container mx-auto px-4 py-12">
+        <SectionHeading eyebrow="Planner" title="Design your perfect day" />
+        <ItineraryTeaser />
+      </section>
+      <section className="container mx-auto px-4 py-12">
+        <SectionHeading eyebrow="Journal" title="Stories from rural Bangladesh" />
+        <BlogPreview />
+      </section>
+      <section className="bg-white/60 py-12">
+        <div className="container mx-auto px-4">
+          <SectionHeading eyebrow="Voices" title="What travelers say" />
+          <Testimonials />
+        </div>
+      </section>
+      <CTA />
+    </div>
+  )
+}
+
+// components/site-header.tsx
+"use client"
+
+import Link from "next/link"
+import Image from "next/image"
+import { Menu } from 'lucide-react'
+import ThemeToggle from "@/components/theme-toggle"
+import AuthDialog from "@/components/auth-dialog"
+import AvatarMenu from "@/components/avatar-menu"
+import { useAuth } from "@/hooks/use-auth"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { usePathname } from "next/navigation"
+
+const nav = [
+  { name: "Home", href: "/" },
+  { name: "About", href: "/about" },
+  { name: "Packages", href: "/packages" },
+  { name: "Gallery", href: "/gallery" },
+  { name: "Blog", href: "/blog" },
+  { name: "FAQ", href: "/faq" },
+]
+
+function NavLink({ name, href }: { name: string; href: string }) {
+  const pathname = usePathname()
+  const active = pathname === href
+  return (
+    <Link
+      href={href}
+      className={`relative text-sm transition-colors hover:text-[#2E7D32] ${active ? "text-[#2E7D32]" : ""}`}
+    >
+      {name}
+      <span
+        className={`absolute -bottom-1 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded bg-[#2E7D32] transition-all ${
+          active ? "w-6" : "group-hover:w-6"
+        }`}
+      />
+    </Link>
+  )
+}
+
+export default function Header() {
+  const { user } = useAuth()
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-[#F2F2E9]/80 backdrop-blur supports-[backdrop-filter]:bg-[#F2F2E9]/60 dark:bg-neutral-900/70">
+      {/* subtle gradient accent */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DBCC5]/40 to-transparent" />
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        {/* Brand: logo only */}
+        <Link href="/" className="group flex items-center gap-3">
+          <Image src="/images/aeta-logo.png" alt="Rural Tourism emblem" width={36} height={36} />
+          <span className="sr-only">Rural Tourism</span>
+        </Link>
+
+        <nav className="hidden lg:flex items-center gap-6">
+          {nav.map((item) => (
+            <NavLink key={item.name} {...item} />
+          ))}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-2">
+          <ThemeToggle />
+          {user ? (
+            <>
+              <Link href="/dashboard" className="text-sm hover:text-[#2E7D32]">
+                Dashboard
+              </Link>
+              <AvatarMenu />
+            </>
+          ) : (
+            <AuthDialog triggerLabel="Login / Register" />
+          )}
+          <Link href="/packages">
+            <Button className="bg-[#F2C21A] text-[#0B4D3A] hover:bg-[#e0b116]">Book a Package</Button>
+          </Link>
+        </div>
+
+        {/* Mobile */}
+        <div className="lg:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="bg-[#F2F2E9] dark:bg-neutral-900">
+              <div className="mt-8 grid gap-4">
+                {nav.map((i) => (
+                  <Link key={i.name} href={i.href} className="py-1 text-base">
+                    {i.name}
+                  </Link>
+                ))}
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  {user ? <AvatarMenu /> : <AuthDialog triggerLabel="Login / Register" />}
+                </div>
+                <Link href="/packages">
+                  <Button className="w-full bg-[#F2C21A] text-[#0B4D3A] hover:bg-[#e0b116]">Book a Package</Button>
+                </Link>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+// components/site-footer.tsx
+import Image from "next/image"
+import Link from "next/link"
+import { Facebook, Instagram, Youtube } from 'lucide-react'
+
+export default function Footer() {
+  return (
+    <footer className="relative mt-8 border-t bg-white dark:bg-neutral-950">
+      {/* gradient band */}
+      <div aria-hidden className="absolute -top-px left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#2DBCC5]/40 to-transparent" />
+      <div className="container mx-auto px-4 py-10">
+        <div className="grid gap-8 md:grid-cols-4">
+          <div className="space-y-3">
+            <Image src="/images/aeta-logo.png" alt="Rural Tourism emblem" width={40} height={40} />
+            <p className="text-sm text-muted-foreground">
+              Community‑based rural tourism. Travel slow, empower hosts, protect nature.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-medium mb-3 text-[#0B4D3A]">Explore</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link href="/packages">Packages</Link></li>
+              <li><Link href="/gallery">Gallery</Link></li>
+              <li><Link href="/blog">Blog</Link></li>
+              <li><Link href="/faq">FAQ</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-medium mb-3 text-[#0B4D3A]">Company</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link href="/about">About</Link></li>
+              <li><Link href="/dashboard">Dashboard</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-medium mb-3 text-[#0B4D3A]">Follow</h4>
+            <div className="flex items-center gap-3 text-muted-foreground">
+              <Link href="#" aria-label="Facebook"><Facebook className="h-5 w-5" /></Link>
+              <Link href="#" aria-label="Instagram"><Instagram className="h-5 w-5" /></Link>
+              <Link href="#" aria-label="YouTube"><Youtube className="h-5 w-5" /></Link>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">© {new Date().getFullYear()} Rural Tourism</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+// components/booking-drawer.tsx
+"use client"
+
+import { useState } from "react"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import type { Tour, Booking } from "@/lib/types"
+import { read, write } from "@/lib/storage"
+import { useAuth } from "@/hooks/use-auth"
+import { useRouter } from "next/navigation"
+
+export default function BookingDrawer({
+  tour,
+  disabled = false,
+  checkoutRedirect = false,
+}: {
+  tour: Tour
+  disabled?: boolean
+  checkoutRedirect?: boolean
+}) {
+  const { user } = useAuth()
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const [start, setStart] = useState("")
+  const [end, setEnd] = useState("")
+  const [guests, setGuests] = useState(2)
+
+  function nights(): number {
+    const s = start ? new Date(start) : null
+    const e = end ? new Date(end) : null
+    if (!s || !e) return 0
+    const diff = Math.max(0, e.getTime() - s.getTime())
+    return Math.ceil(diff / (1000 * 60 * 60 * 24))
+  }
+
+  function total(): number {
+    return nights() * tour.pricePerNight * Math.max(1, guests)
+  }
+
+  function confirm() {
+    if (!user) return
+    if (checkoutRedirect) {
+      const params = new URLSearchParams({ start, end, guests: String(guests) })
+      router.push(`/checkout/${tour.id}?${params.toString()}`)
+      setOpen(false)
+      return
+    }
+    const bookings = read<Booking[]>("bookings", [])
+    const b: Booking = {
+      id: "b_" + crypto.randomUUID(),
+      userId: user.id,
+      tourId: tour.id,
+      startDate: start,
+      endDate: end,
+      guests,
+      total: total(),
+      createdAt: new Date().toISOString(),
+    }
+    write("bookings", [b, ...bookings])
+    setOpen(false)
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>
+        <Button disabled={disabled} className="bg-[#2E7D32] hover:bg-[#256628] text-white">
+          Book now
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Book: {tour.title}</DrawerTitle>
+        </DrawerHeader>
+        <div className="grid gap-3 px-4">
+          <label className="text-sm">Start date</label>
+          <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          <label className="text-sm">End date</label>
+          <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <label className="text-sm">Guests</label>
+          <Input type="number" min={1} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
+          <div className="mt-2 text-sm text-muted-foreground">
+            Nights: {nights()} • Total: ৳ {total() || 0}
+          </div>
+        </div>
+        <DrawerFooter>
+          <Button
+            onClick={confirm}
+            disabled={!user || nights() === 0}
+            className="bg-[#F2C21A] text-[#0B4D3A] hover:bg-[#e0b116]"
+          >
+            {checkoutRedirect ? "Continue to checkout" : "Confirm booking"}
+          </Button>
+          <DrawerClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+// app/book/page.tsx
+"use client"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
+
+export default function BookRedirect() {
+  const router = useRouter()
+  useEffect(() => {
+    router.replace("/packages")
+  }, [router])
+  return null
+}

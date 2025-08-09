@@ -1,0 +1,35 @@
+// app/layout.tsx
+import { ThemeProvider } from 'next-themes';
+import AuthProvider from './auth-provider';
+import Header from './components/site-header';
+import Footer from './components/site-footer';
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <AuthProvider>
+            <Header />
+            <main className="min-h-[60vh]">{children}</main>
+            <Footer />
+          </AuthProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
+
+// components/site-header.tsx
+import React from 'react';
+
+const Header = () => {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-[#F2F2E9]/80 backdrop-blur supports-[backdrop-filter]:bg-[#F2F2E9]/60 dark:bg-neutral-900/70 shadow-sm">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DBCC5]/40 to-transparent" />
+      {/* rest of code here */}
+    </header>
+  );
+};
+
+export default Header;
